@@ -1,4 +1,4 @@
-// Present AI — skill rules.
+// Stick It! — skill rules.
 // Each frame is { t, lm (33 image landmarks, 0..1), wl (33 world landmarks, metres), aspect }.
 // Every skill has detectScore(frames) -> {conf} | null and analyze(frames) -> result.
 

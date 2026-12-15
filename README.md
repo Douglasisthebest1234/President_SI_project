@@ -1,8 +1,8 @@
-# Present AI
+# Stick It! 🤸
 
-Upload a short video of a gymnastics skill and Present AI points out mistakes, gives a score, and shows the moment it measured.
+Upload a short video of a gymnastics skill and Stick It! points out mistakes, gives a score, and shows the moment it measured.
 
-It is a project for the 2027 Presidential SI Challenge.
+It is a project for the 2027 Presidential SI Challenge. The name comes from "sticking" a skill, and its initials are S.I., just like the challenge.
 
 ## How it works
 

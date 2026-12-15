@@ -1,4 +1,4 @@
-// Present AI — pose extraction with MediaPipe Pose Landmarker, all in the browser.
+// Stick It! — pose extraction with MediaPipe Pose Landmarker, all in the browser.
 import { PoseLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 
 const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
