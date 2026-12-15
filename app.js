@@ -20,7 +20,7 @@ function setFile(file) {
   frames = []; result = null;
   drop.classList.add("has-file");
   drop.querySelector("strong").textContent = file.name;
-  drop.querySelector("span").textContent = "Click to choose a different video";
+  drop.querySelector(".drop-sub").textContent = "Click to choose a different video";
   $("workCard").classList.remove("hidden");
   $("results").classList.add("hidden");
   $("playerControls").classList.add("hidden");
@@ -46,7 +46,29 @@ for (const group of [...new Set(SKILLS.map((s) => s.group))]) {
   skillSel.append(og);
 }
 
+// Skill chips: a fun, clickable version of the skill list. They drive the hidden <select>.
+const EMOJI = {
+  "front-split": "🤸", straddle: "🦵", pike: "📐", "v-sit": "✌️", "l-sit": "🪑", handstand: "🙌",
+  candlestick: "🕯️", bridge: "🌉", hollow: "🍌", arch: "🦸", plank: "🪵", arabesque: "🩰",
+};
+const chipBox = $("skillChips");
+function addChip(id, label, cls = "") {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip-btn " + cls; b.dataset.id = id;
+  b.setAttribute("role", "radio"); b.textContent = label;
+  b.addEventListener("click", () => {
+    skillSel.value = id;
+    skillSel.dispatchEvent(new Event("change"));
+  });
+  chipBox.append(b);
+}
+addChip("auto", "✨ Auto-detect", "auto");
+for (const s of SKILLS) addChip(s.id, `${EMOJI[s.id] || "⭐"} ${s.name}`);
+const syncChips = () => chipBox.querySelectorAll(".chip-btn").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.id === skillSel.value)));
+syncChips();
+
 skillSel.addEventListener("change", () => {
+  syncChips();
   const s = SKILLS.find((k) => k.id === skillSel.value);
   $("tip").textContent = "Tip: " + (s ? s.tip : "film from the side, with the whole body in frame and the phone held still.");
   if (frames.length) runAnalysis(); // re-score with the new skill without re-processing the video
@@ -147,21 +169,26 @@ async function renderResult(r, autoNote) {
   box.querySelector(".summary").classList.remove("hidden");
   box.querySelector(".grid").classList.remove("hidden");
 
-  $("skillName").textContent = r.skillName + autoNote;
-  $("scoreNum").textContent = r.score;
+  $("skillName").textContent = `${EMOJI[r.skill] || ""} ${r.skillName}${autoNote}`.trim();
+  countUp($("scoreNum"), r.score);
   const arc = $("ringArc");
   arc.style.stroke = r.score >= 80 ? "var(--good)" : r.score >= 55 ? "var(--minor)" : "var(--major)";
-  requestAnimationFrame(() => (arc.style.strokeDashoffset = String(327 * (1 - r.score / 100))));
+  arc.style.strokeDashoffset = "327";
+  requestAnimationFrame(() => requestAnimationFrame(() => (arc.style.strokeDashoffset = String(327 * (1 - r.score / 100)))));
+  const medal = $("medal");
+  const [mc, mt] = r.score >= 90 ? ["gold", "🥇 Gold form!"] : r.score >= 75 ? ["silver", "🥈 Silver form"] : r.score >= 55 ? ["bronze", "🥉 Bronze form"] : ["go", "💪 Keep going!"];
+  medal.className = "medal " + mc; medal.textContent = mt;
   $("headline").textContent =
-    r.faults.length === 0 ? "Clean! No corrections found." :
+    r.faults.length === 0 ? "Clean! Nothing to fix 🎉" :
     r.faults.length === 1 ? "1 thing to fix" : `${r.faults.length} things to fix`;
+  if (r.score >= 90) confetti();
   $("segInfo").textContent = `Analysed the hold from ${r.start.toFixed(1)}s to ${r.end.toFixed(1)}s.` + (r.frontLeg ? ` ${cap(r.frontLeg)} leg in front.` : "");
   $("metrics").innerHTML = r.metrics.map((m) => `<tr><td>${m.label}</td><td>${m.value}</td><td>${m.target ? "target " + m.target : ""}</td></tr>`).join("");
 
   const all = new Set(r.faults.flatMap((f) => f.joints));
   const ol = $("faults");
   ol.innerHTML = r.faults.length
-    ? r.faults.map((f, i) => `<li class="${f.severity}" data-i="${i}"><div class="t"><span class="chip ${f.severity}">${f.severity}</span>${escapeHtml(f.title)}</div><p>${escapeHtml(f.detail)}</p></li>`).join("")
+    ? r.faults.map((f, i) => `<li class="${f.severity}" data-i="${i}"><div class="t"><span class="chip ${f.severity}">${SEV_LABEL[f.severity] || f.severity}</span>${escapeHtml(f.title)}</div><p>${escapeHtml(f.detail)}</p></li>`).join("")
     : `<li class="none">Nothing to correct. Great job!</li>`;
   ol.querySelectorAll("li[data-i]").forEach((li) => {
     li.style.cursor = "pointer";
@@ -174,6 +201,37 @@ async function renderResult(r, autoNote) {
   box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const SEV_LABEL = { major: "Big fix", medium: "Fix", minor: "Small tweak" };
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function countUp(el, target) {
+  if (reducedMotion) { el.textContent = target; return; }
+  const t0 = performance.now(), dur = 900;
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / dur);
+    el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function confetti() {
+  if (reducedMotion) return;
+  const box = document.createElement("div");
+  box.className = "confetti";
+  const colors = ["#ff3d8b", "#ffc93c", "#22d3ee", "#b8f23a", "#7c3aed"];
+  for (let i = 0; i < 90; i++) {
+    const c = document.createElement("i");
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % colors.length];
+    c.style.animationDuration = 1.6 + Math.random() * 1.6 + "s";
+    c.style.animationDelay = Math.random() * 0.4 + "s";
+    c.style.transform = `rotate(${Math.random() * 360}deg)`;
+    box.append(c);
+  }
+  document.body.append(box);
+  setTimeout(() => box.remove(), 3800);
+}
 
 async function drawKey(r, highlight) {
   const f = r.keyFrame;

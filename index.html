@@ -7,37 +7,64 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <span class="logo" aria-hidden="true">
-        <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="16" cy="6" r="3.2" fill="currentColor"/><path d="M16 10 L16 19 M16 13 L7 9 M16 13 L25 9 M16 19 L6 27 M16 19 L26 27" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
-      </span>
-      <div>
-        <h1>Present AI</h1>
-        <p class="sub">Upload a gymnastics video and get form corrections.</p>
+  <header class="hero">
+    <div class="hero-in">
+      <div class="hero-text">
+        <span class="pill">🤸 AI gymnastics coach</span>
+        <h1>Present <span class="ai">AI</span></h1>
+        <p class="tagline">Film a skill. Get coach-style tips in seconds.</p>
+        <ul class="badges">
+          <li>⭐ 12 skills</li>
+          <li>🔒 Stays on your device</li>
+          <li>⚡ Free</li>
+        </ul>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 320 220" class="mat-scene">
+          <circle class="spark s1" cx="40" cy="40" r="6"/>
+          <circle class="spark s2" cx="280" cy="30" r="4"/>
+          <path class="spark s3" d="M250 90 l5 12 l12 5 l-12 5 l-5 12 l-5 -12 l-12 -5 l12 -5z"/>
+          <path class="spark s4" d="M60 120 l4 9 l9 4 l-9 4 l-4 9 l-4 -9 l-9 -4 l9 -4z"/>
+          <rect class="mat" x="20" y="186" width="280" height="16" rx="8"/>
+          <g class="wheel">
+            <g class="star">
+              <circle cx="0" cy="-52" r="12" class="head"/>
+              <path d="M0 -38 L0 4 M0 -30 L-40 -58 M0 -30 L40 -58 M0 4 L-34 46 M0 4 L34 46" class="limbs"/>
+            </g>
+          </g>
+        </svg>
       </div>
     </div>
   </header>
 
   <main>
+    <ol class="steps">
+      <li><b>1</b><span><strong>Film it</strong>From the side, whole body in view.</span></li>
+      <li><b>2</b><span><strong>AI finds your body</strong>33 points tracked in every frame.</span></li>
+      <li><b>3</b><span><strong>Get your tips</strong>A score, fixes, and what you did well.</span></li>
+    </ol>
+
     <section class="card" id="uploadCard">
       <label class="drop" id="drop">
         <input type="file" id="file" accept="video/*,.mov,.mp4">
         <div class="drop-inner">
-          <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M12 16V4m0 0l-5 5m5-5l5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <strong>Choose a video</strong>
-          <span>or drag it here (MP4 or MOV)</span>
+          <span class="drop-icon"><svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="M12 16V4m0 0l-5 5m5-5l5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <strong>Drop your video here</strong>
+          <span class="drop-sub">or click to choose one (MP4 or MOV)</span>
         </div>
       </label>
 
+      <h3 class="pick-h">Which skill?</h3>
+      <div class="chips" id="skillChips" role="radiogroup" aria-label="Skill"></div>
+      <label for="skill" class="sr-only">Skill</label>
+      <select id="skill" class="sr-only">
+        <option value="auto">Auto-detect</option>
+      </select>
+
       <div class="controls">
-        <label for="skill">Skill</label>
-        <select id="skill">
-          <option value="auto">Auto-detect</option>
-        </select>
-        <button id="go" class="btn" disabled>Analyze</button>
+        <p class="hint" id="tip">Tip: film from the side, with the whole body in frame and the phone held still.</p>
+        <button id="go" class="btn" disabled>Check my form ✨</button>
       </div>
-      <p class="hint" id="tip">Tip: film from the side, with the whole body in frame and the phone held still.</p>
       <p class="privacy">🔒 Your video never leaves this device. The analysis runs in your browser.</p>
     </section>
 
@@ -63,6 +90,7 @@
           <div class="score-num"><span id="scoreNum">–</span><small>form score</small></div>
         </div>
         <div class="summary-text">
+          <span class="medal" id="medal"></span>
           <p class="eyebrow" id="skillName"></p>
           <h2 id="headline"></h2>
           <p id="segInfo" class="muted"></p>
@@ -72,14 +100,14 @@
 
       <div class="grid">
         <div class="card">
-          <h3>Key moment</h3>
+          <h3>📸 Key moment</h3>
           <canvas id="keyCanvas" class="key"></canvas>
-          <p class="muted small">Joints in <span class="dot red"></span> red are where the corrections are.</p>
+          <p class="muted small">Joints in <span class="dot red"></span> red are where the fixes are. Tap a fix to see it.</p>
         </div>
         <div class="card">
-          <h3>Corrections</h3>
+          <h3>🛠️ Things to fix</h3>
           <ol class="faults" id="faults"></ol>
-          <h3 class="good-h">What's good</h3>
+          <h3 class="good-h">🌟 What's good</h3>
           <ul class="goods" id="goods"></ul>
           <ul class="notes" id="notes"></ul>
         </div>
@@ -87,6 +115,8 @@
       <p class="disclaimer">This is an automatic estimate from a 2D video, not a judge's score. Camera angle, baggy clothes and hidden limbs can throw it off, so check with your coach.</p>
     </section>
   </main>
+
+  <footer class="foot">Made for the Presidential SI Challenge · Pose tracking by Google MediaPipe</footer>
 
   <script type="module" src="app.js"></script>
 </body>
