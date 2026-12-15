@@ -1,0 +1,18 @@
+# Never upload training videos (they show a real person)
+*.mov
+*.MOV
+*.mp4
+*.MP4
+*.m4v
+*.webm
+*.avi
+*.zip
+
+# Private: the proposal (has names and school) and screenshots of the gymnast
+docs/*.docx
+docs/*.pdf
+docs/shot_*.png
+
+# Local tool settings
+.claude/
+__pycache__/

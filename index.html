@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Present AI — Gymnastics Form Checker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="16" cy="6" r="3.2" fill="currentColor"/><path d="M16 10 L16 19 M16 13 L7 9 M16 13 L25 9 M16 19 L6 27 M16 19 L26 27" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
+      </span>
+      <div>
+        <h1>Present AI</h1>
+        <p class="sub">Upload a gymnastics video and get form corrections.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" id="uploadCard">
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="video/*,.mov,.mp4">
+        <div class="drop-inner">
+          <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M12 16V4m0 0l-5 5m5-5l5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <strong>Choose a video</strong>
+          <span>or drag it here (MP4 or MOV)</span>
+        </div>
+      </label>
+
+      <div class="controls">
+        <label for="skill">Skill</label>
+        <select id="skill">
+          <option value="auto">Auto-detect</option>
+        </select>
+        <button id="go" class="btn" disabled>Analyze</button>
+      </div>
+      <p class="hint" id="tip">Tip: film from the side, with the whole body in frame and the phone held still.</p>
+      <p class="privacy">🔒 Your video never leaves this device. The analysis runs in your browser.</p>
+    </section>
+
+    <section class="card hidden" id="workCard">
+      <div class="stage">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+      </div>
+      <div class="progress hidden" id="progress">
+        <div class="bar"><span id="barFill"></span></div>
+        <p id="status">Loading the pose model…</p>
+      </div>
+      <div class="player-controls hidden" id="playerControls">
+        <button class="btn ghost" id="playBtn">▶ Play with skeleton</button>
+        <label class="toggle"><input type="checkbox" id="showSkel" checked> Show skeleton</label>
+      </div>
+    </section>
+
+    <section class="hidden" id="results">
+      <div class="card summary">
+        <div class="score" id="scoreRing">
+          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="ring-bg"/><circle cx="60" cy="60" r="52" class="ring" id="ringArc"/></svg>
+          <div class="score-num"><span id="scoreNum">–</span><small>form score</small></div>
+        </div>
+        <div class="summary-text">
+          <p class="eyebrow" id="skillName"></p>
+          <h2 id="headline"></h2>
+          <p id="segInfo" class="muted"></p>
+          <table class="metrics" id="metrics"></table>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Key moment</h3>
+          <canvas id="keyCanvas" class="key"></canvas>
+          <p class="muted small">Joints in <span class="dot red"></span> red are where the corrections are.</p>
+        </div>
+        <div class="card">
+          <h3>Corrections</h3>
+          <ol class="faults" id="faults"></ol>
+          <h3 class="good-h">What's good</h3>
+          <ul class="goods" id="goods"></ul>
+          <ul class="notes" id="notes"></ul>
+        </div>
+      </div>
+      <p class="disclaimer">This is an automatic estimate from a 2D video, not a judge's score. Camera angle, baggy clothes and hidden limbs can throw it off, so check with your coach.</p>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
